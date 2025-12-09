@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Environnements
+venv/
+.venv/
+.env
+
+# Données
+uploads/
+test_images/
+
+# Modèles (exclure les gros fichiers)
+*.h5
+*.keras
+*.pth
+
+# Système
+.DS_Store
+Thumbs.db

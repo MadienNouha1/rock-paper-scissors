@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors Classifier</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .upload-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .btn-select {
+            background: #667eea;
+            color: white;
+            margin-top: 15px;
+        }
+        
+        .btn-select:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-predict {
+            background: #764ba2;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .btn-predict:hover {
+            background: #6a4190;
+            transform: translateY(-2px);
+        }
+        
+        .preview-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .results-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .confidence-badge {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .probability-item {
+            margin: 15px 0;
+        }
+        
+        .probability-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .bar-container {
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+        
+        .info-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .info-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .info-card h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .info-card li {
+            padding: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+            flex-direction: column;
+        }
+        
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                border-radius: 15px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✊✋✌️ Rock Paper Scissors Classifier</h1>
+            <p class="subtitle">Classifiez vos images de Pierre, Papier, Ciseaux avec l'IA</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <h2>📤 Uploader une image</h2>
+                
+                <form id="uploadForm">
+                    <div class="form-group">
+                        <label for="modelSelect">Modèle :</label>
+                        <select id="modelSelect" name="model_type">
+                            <option value="mobile_net">MobileNetV2 (Haute précision)</option>
+                            <option value="simple_cnn">CNN Simple (Rapide)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="upload-area" id="dropArea" onclick="document.getElementById('fileInput').click()">
+                        <div class="upload-icon">📁</div>
+                        <p>Cliquez pour sélectionner une image</p>
+                        <p><small>ou glissez-déposez ici</small></p>
+                        <p class="file-info">PNG, JPG, JPEG (max 16MB)</p>
+                    </div>
+                    
+                    <input type="file" id="fileInput" class="file-input" accept="image/*">
+                    
+                    <div class="preview-container" id="previewContainer" style="display: none;">
+                        <h3>Aperçu :</h3>
+                        <img id="imagePreview" class="preview-image" alt="Aperçu de l'image">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-predict" id="predictBtn">
+                        🧠 Analyser l'image
+                    </button>
+                </form>
+            </div>
+            
+            <div class="results-section" id="resultsSection">
+                <h2>📊 Résultats</h2>
+                <div class="result-card">
+                    <div class="prediction-header">
+                        <h3 id="predictedClass">Classe prédite</h3>
+                        <span class="confidence-badge" id="confidenceBadge">0%</span>
+                    </div>
+                    
+                    <div class="model-info">
+                        <p>Modèle utilisé : <strong id="modelUsed"></strong></p>
+                    </div>
+                    
+                    <div class="probabilities">
+                        <h4>Probabilités :</h4>
+                        <div id="probabilitiesChart"></div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn btn-select" onclick="resetForm()">
+                            🔄 Nouvelle image
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h3>ℹ️ À propos</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4>🎯 Classes reconnues</h4>
+                    <ul id="classesList">
+                        {% for class in class_names %}
+                        <li>{% if class == 'rock' %}✊{% elif class == 'paper' %}✋{% else %}✌️{% endif %} {{ class }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h4>⚙️ Modèles disponibles</h4>
+                    <p><strong>MobileNetV2</strong> : Transfer Learning, très précis</p>
+                    <p><strong>CNN Simple</strong> : Architecture légère et rapide</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p>Analyse en cours...</p>
+    </div>
+    
+    <script>
+        // Variables globales
+        let currentFile = null;
+        
+        // Gestion du drag & drop
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadForm = document.getElementById('uploadForm');
+        const loader = document.getElementById('loader');
+        
+        // Événements de drag & drop
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+        
+        function highlight() {
+            dropArea.style.background = 'rgba(102, 126, 234, 0.1)';
+            dropArea.style.borderColor = '#764ba2';
+        }
+        
+        function unhighlight() {
+            dropArea.style.background = '';
+            dropArea.style.borderColor = '#667eea';
+        }
+        
+        // Gestion du drop
+        dropArea.addEventListener('drop', handleDrop, false);
+        
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+        
+        // Gestion de la sélection de fichier
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+        });
+        
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+                
+                // Vérifier le type de fichier
+                if (!file.type.match('image.*')) {
+                    alert('Veuillez sélectionner une image valide (PNG, JPG, JPEG)');
+                    return;
+                }
+                
+                // Vérifier la taille (max 16MB)
+                if (file.size > 16 * 1024 * 1024) {
+                    alert('Image trop volumineuse (max 16MB)');
+                    return;
+                }
+                
+                currentFile = file;
+                
+                // Afficher l'aperçu
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                    document.getElementById('resultsSection').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // Soumission du formulaire
+        uploadForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!currentFile) {
+                alert('Veuillez sélectionner une image d\'abord');
+                return;
+            }
+            
+            // Afficher le loader
+            loader.style.display = 'flex';
+            
+            const formData = new FormData();
+            formData.append('file', currentFile);
+            formData.append('model_type', document.getElementById('modelSelect').value);
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayResults(result);
+                } else {
+                    alert('Erreur: ' + (result.error || 'Une erreur est survenue'));
+                }
+            } catch (error) {
+                alert('Erreur de connexion: ' + error.message);
+            } finally {
+                // Cacher le loader
+                loader.style.display = 'none';
+            }
+        });
+        
+        // Afficher les résultats
+        function displayResults(result) {
+            const resultsSection = document.getElementById('resultsSection');
+            const predictedClass = document.getElementById('predictedClass');
+            const confidenceBadge = document.getElementById('confidenceBadge');
+            const modelUsed = document.getElementById('modelUsed');
+            const probabilitiesChart = document.getElementById('probabilitiesChart');
+            
+            // Mettre à jour les informations principales
+            predictedClass.textContent = result.predictions.predicted_class;
+            confidenceBadge.textContent = result.predictions.confidence.toFixed(2) + '%';
+            modelUsed.textContent = result.model_name;
+            
+            // Afficher les probabilités
+            let chartHTML = '';
+            result.predictions.all_predictions.forEach(pred => {
+                const width = pred.probability;
+                const isPredicted = pred.is_predicted ? 'predicted' : '';
+                const emoji = pred.class === 'rock' ? '✊' : pred.class === 'paper' ? '✋' : '✌️';
+                
+                chartHTML += `
+                    <div class="probability-item">
+                        <div class="probability-label">
+                            <span>${emoji} ${pred.class}</span>
+                            <span>${pred.probability.toFixed(2)}%</span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar-fill ${isPredicted}" style="width: ${width}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            probabilitiesChart.innerHTML = chartHTML;
+            
+            // Afficher la section résultats
+            resultsSection.style.display = 'block';
+            
+            // Ajouter un effet visuel pour la barre prédite
+            setTimeout(() => {
+                document.querySelectorAll('.bar-fill.predicted').forEach(bar => {
+                    bar.style.background = 'linear-gradient(to right, #28a745, #20c997)';
+                });
+            }, 100);
+            
+            // Faire défiler jusqu'aux résultats
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Réinitialiser le formulaire
+        function resetForm() {
+            fileInput.value = '';
+            currentFile = null;
+            previewContainer.style.display = 'none';
+            resultsSection.style.display = 'none';
+            dropArea.style.background = '';
+            dropArea.style.borderColor = '#667eea';
+            
+            // Revenir en haut
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Application RPS Classifier chargée');
+        });
+    </script>
+</body>
+</html>
